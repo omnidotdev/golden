@@ -179,6 +179,19 @@ Every UI must look finished at phone width and use the design system's controls,
 - **Check at 375px and desktop width** before shipping a UI change
 - **Form values must be what users expect to read.** Never show a half-parsed value (e.g. `Name <local` from splitting `Name <local@domain>` on `@`): parse structured values properly and split them into labeled fields
 
+## Emails
+
+Every email a product sends (transactional, security, billing, notifications, marketing) must be something a reader can act on without guessing. Applies to new emails and to any change to an existing one.
+
+- **Every instruction carries its link.** If the copy tells the reader to do something ("reset your password", "add a card", "choose a plan", "turn notifications off", "view the submission", "apply again", "contact support"), that phrase links to the exact page that does it. Never point at a page in words only
+- **Links must work for the reader they reach.** Check each link resolves (no 404, no redirect to a landing page). A signed-out reader who clicks a deep link must land on that page after signing in: keep the target through sign-in as a validated same-origin path, never an open redirect. Links are lowercase and never carry secrets or PII
+- **Support is reachable.** Write support@omni.dev (or the product's support address) as a `mailto:` link in HTML. If the email invites a reply, set `Reply-To` to an address someone actually reads, and confirm a test reply arrives
+- **Plain text matches HTML.** The text part lists every URL the HTML links, so text-only clients still work
+- **Copy matches what the code does.** Never promise behavior that does not exist ("we will retry automatically", "nothing is deleted"). State consequences plainly (what happens, when, and what the reader can do), and keep specifics that may change (reminder schedules, grace windows) in the Terms rather than the email
+- **One email per event.** When two services both react to the same event (e.g. a product and a central decision service), only one sends
+- **No internals, no prices that may drift.** No service names, IDs, stack traces, or raw errors; link the plan page rather than quoting prices that the catalog can change
+- **Demo before a customer sees it.** Send a `[Demo]` copy to the owner's own inbox and get an OK before the first real send of a new or hand-written email. Never put a customer's address on a command line next to their name; resolve it inside a script and print it masked
+
 ## CloudEvents
 
 All inter-service events follow the [CloudEvents](https://cloudevents.io) spec, routed through Vortex via `@omnidotdev/providers`.
