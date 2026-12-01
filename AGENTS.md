@@ -192,6 +192,15 @@ Every email a product sends (transactional, security, billing, notifications, ma
 - **No internals, no prices that may drift.** No service names, IDs, stack traces, or raw errors; link the plan page rather than quoting prices that the catalog can change
 - **Demo before a customer sees it.** Send a `[Demo]` copy to the owner's own inbox and get an OK before the first real send of a new or hand-written email. Never put a customer's address on a command line next to their name; resolve it inside a script and print it masked
 
+## Account deletion and billing
+
+A deleted account or workspace must never be charged again. Applies to every product that bills through a payment processor (Stripe or any other), directly or through Aether, and to every path that deletes a user or a workspace (self-serve, admin, data-deletion callbacks, retention sweeps, scripts).
+
+- **Ask the processor, never only the local row.** On deletion, find every subscription that can still charge by querying the processor for the account's customers (the customer ids on file AND a processor-side search on the metadata the product stamps, such as `metadata['userId']`), then list each customer's subscriptions with every status. Cancel all that are not already terminal (in Stripe, anything but `canceled` and `incomplete_expired`, so `past_due`, `unpaid`, `paused`, and `incomplete` count). Never gate the cancel on a locally stored status: a stale row is exactly how a deleted account keeps being charged. For Connect, list on the connected account and cancel only the subscriptions the product created (match its own metadata; one platform account can host several products)
+- **Purge only after the cancels succeed.** A lookup or cancel that failed for any reason other than "already canceled / no such subscription" (network, rate limit, outage, a key missing permissions) blocks the hard delete of the user, the workspace, and the customer mapping. Surface the failure so it is retried (a pending-deletion sweep, or a non-2xx so the sender redelivers); never drop the only record that would let anything find the subscription again
+- **Run an orphan-subscription reconciler.** Every billing system runs a daily job that lists the processor's chargeable subscriptions and flags any whose customer maps to a deleted or missing user or workspace. It alerts Omni staff (a `<product>.billing.orphan_subscriptions_found` CloudEvent for Omni products, a Herald email to `BILLING_ALERT_EMAIL` elsewhere), starts in dry-run mode, and only in enforce mode cancels orphans, immediately with no proration and no final invoice. It never cancels on a lookup error or a subscription it cannot map; those are reported for a human
+- **Test the stale-row case.** Deletion tests must cover a local row that says canceled (or points at an old subscription) while the processor still has a live one, and a customer found only through the processor search
+
 ## CloudEvents
 
 All inter-service events follow the [CloudEvents](https://cloudevents.io) spec, routed through Vortex via `@omnidotdev/providers`.
