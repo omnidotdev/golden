@@ -201,6 +201,17 @@ A deleted account or workspace must never be charged again. Applies to every pro
 - **Run an orphan-subscription reconciler.** Every billing system runs a daily job that lists the processor's chargeable subscriptions and flags any whose customer maps to a deleted or missing user or workspace. It alerts Omni staff (a `<product>.billing.orphan_subscriptions_found` CloudEvent for Omni products, a Herald email to `BILLING_ALERT_EMAIL` elsewhere), starts in dry-run mode, and only in enforce mode cancels orphans, immediately with no proration and no final invoice. It never cancels on a lookup error or a subscription it cannot map; those are reported for a human
 - **Test the stale-row case.** Deletion tests must cover a local row that says canceled (or points at an old subscription) while the processor still has a live one, and a customer found only through the processor search
 
+## Loading states
+
+Never render a state that depends on data before that data has loaded. An empty state ("No sites yet", "Create your first..."), onboarding or a template picker, a blank or default form, "not found" / "no access", a sign-in prompt, or a plan/badge must never flash while the query, session, or route data that decides it is still pending.
+
+- Model three states: loading, empty, and data. Show empty only after the fetch resolved with nothing
+- While loading, show the app's skeleton/placeholder, or keep the previous content on screen
+- Derive pending state on the first render (from the query status, the URL, or the route loader), never from a flag set in a `useEffect`, which leaves the first paint on the wrong branch
+- Treat unknown as unknown: `data ?? []` is not "empty", `!data` is not "none", and an unresolved session is not "signed out"
+- TanStack Query v5: a disabled query (`enabled: false`) stays `isPending` with `isLoading` false, so gate on `isPending` (or the input that enables it), not `isLoading`
+- Await route loaders (`ensureQueryData`) for data the first paint needs, so SSR and hydration render the real branch
+
 ## CloudEvents
 
 All inter-service events follow the [CloudEvents](https://cloudevents.io) spec, routed through Vortex via `@omnidotdev/providers`.
