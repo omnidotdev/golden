@@ -109,6 +109,16 @@ Products must boot successfully with only required env vars set. Optional integr
 - Use sensible defaults (free tier, noop providers, stdout fallback)
 - Document which env vars are required vs optional in `.env.local.template`
 
+## Share images (Open Graph)
+
+Link previews (Threads, X, LinkedIn, iMessage, Discord, Slack) cache an `og:image` by its URL, often for a week, and some have no refresh tool. Overwriting an image in place leaves stale previews that cannot be fixed. So a share image's URL must change whenever its pixels change, and only then:
+
+- **Static images**: import them so the bundler fingerprints the file (e.g. Vite `import ogImage from "@/assets/og/og.png?url"` gives `/assets/og-<hash>.png`), and build the absolute URL from the app's base URL. Never point `og:image` at an unversioned `public/og.png` that later gets replaced, and never hand-bump a `?v=` query
+- **Dynamic cards** (rendered per page, e.g. a creator's card): put a content version in the URL that changes when the card's inputs change, such as a short hash of the fields it renders (name, avatar, banner, headline). Serve the card with a long `Cache-Control` and `immutable`, since a given URL never changes
+- Keep the old unversioned path (e.g. `public/og.png`) serving the current image for links already shared, but do not reference it in new `og:image` tags
+- `og:image` must be an absolute `https://` URL with `og:image:width`/`og:image:height` (1200x630)
+- A hand-designed share image is a brand asset: do not regenerate or restyle it as a side effect of other work. If dynamic cards should match it, change the dynamic cards
+
 ## Access-gated features
 
 When a feature is intentionally restricted to a subset of accounts (whitelist, admin/owner-only, beta testers, dev-mode or config gate), make the restriction visible in the UI to the users who can see it, do not ship it silently gated.
