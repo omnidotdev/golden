@@ -121,6 +121,16 @@ Link previews (Threads, X, LinkedIn, iMessage, Discord, Slack) cache an `og:imag
 - `og:image` must be an absolute `https://` URL with `og:image:width`/`og:image:height` (1200x630)
 - A hand-designed share image is a brand asset: do not regenerate or restyle it as a side effect of other work. If dynamic cards should match it, change the dynamic cards
 
+## Link product mentions
+
+When UI copy, docs, or emails name another Omni product, or a page or area of the same product, link it to the place that name refers to. Readers should never have to go looking for something the copy just told them about.
+
+- Another product: link to the most specific useful page in that product for the same workspace (e.g. Mantle's "Email is written and sent in Herald" links to the workspace's Herald broadcasts, "reply mailbox connected in Herald" to Herald's settings). Build the URL from the product's configured base URL (an env var with the production default), never a hardcoded host, and open it in a new tab with `rel="noopener noreferrer"`
+- An area of the same product ("open a saved view in People", "connect it in Settings"): an in-app link to that route
+- Put the link on the name or on the short phrase that names the destination, not on "here" or "click here"
+- Link the first mention in a block, not every repeat
+- Exceptions: toasts, button labels, page and section titles, and error messages stay plain text (a link there is easy to misclick or cannot be clicked). Copy that names the product only as the subject of a sentence about Mantle's own behavior ("read from Mantle when Herald sends") needs no link once an earlier mention in the block is linked
+
 ## Access-gated features
 
 When a feature is intentionally restricted to a subset of accounts (whitelist, admin/owner-only, beta testers, dev-mode or config gate), make the restriction visible in the UI to the users who can see it, do not ship it silently gated.
