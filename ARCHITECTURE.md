@@ -108,3 +108,27 @@ Products are editors on top of the platform. Anything a product creates for a us
 - Register its delegation policy in fractal-api and its key in infra (`FRACTAL_SERVICE_KEYS`, `<product>=<key>`); the product presents `X-Fractal-Service-Key`, the member's token, and `X-Fractal-Workspace`
 - For repositories, give its Arbor service user `actsForMembers` and create workspace repositories with the member's token in `X-Arbor-Member-Token`
 - Record where each resource lives (project, service, repository) on the product's own row, and link members to it in the platform's dashboard
+
+## Cross-product data ownership
+
+Omni products share people, money, and messages, so the same kind of data is easy to end up storing in two places. Two writable copies drift, need sync code in both directions, and split one feature into two half-built versions. So every kind of data has one owning product. This is the data-side companion to [Product Resources Live in the Workspace](#product-resources-live-in-the-workspace), which covers hosted resources.
+
+### How other products use it
+
+- **Read through the owner's API** for anything shown live (e.g. Herald audiences read Mantle people live; nothing is copied into Herald)
+- **Federate through Lattice** once both sides sit behind the gateway: the reading product's view of the owner's entity is extended by the owner, instead of stored
+- **Project from events** when a read has to be fast or offline (filters, maps, timelines): subscribe to the owner's CloudEvents and keep a read-only table that is clearly a cache and can be rebuilt from the owner
+- **Start, don't own**: when one product offers an action in another's domain, it calls the owner's API (create a draft, start a send) and links to the owner's UI. It never stores the record as its own
+
+### Ownership map
+
+| Data | Owner |
+|---|---|
+| Product catalog, tiers, prices, limits | omni-api (`lib/db/catalog`) |
+| Entitlements and subscriptions | Aether (Mosaic syncs the catalog to Stripe) |
+| Identity and workspaces | Gatekeeper |
+| People, companies, relationships, saved views of them | Mantle |
+| Email composing, sending, and message events (delivered, opened, clicked, bounced, replied) | Herald |
+| Marketing consent | The product that collected it |
+
+Add a row when a new kind of data gets an owner. When an overlap is found (two products writing the same data, or a feature built outside its owner), write a migration plan in `~/projects/omni/plans/`; the Mantle campaigns to Herald move (`2026-12-11-omni-data-ownership-email.md`) is the reference.

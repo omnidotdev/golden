@@ -224,6 +224,15 @@ Never render a state that depends on data before that data has loaded. An empty 
 - TanStack Query v5: a disabled query (`enabled: false`) stays `isPending` with `isLoading` false, so gate on `isPending` (or the input that enables it), not `isLoading`
 - Await route loaders (`ensureQueryData`) for data the first paint needs, so SSR and hydration render the real branch
 
+## Cross-product data ownership
+
+Every kind of data has exactly one owning product. This is what keeps cross-product features (through Lattice or otherwise) from turning into sync bugs, drift, and two half-built versions of the same feature. Full rationale and the ownership map: [ARCHITECTURE.md#cross-product-data-ownership](./ARCHITECTURE.md#cross-product-data-ownership).
+
+- Other products read the owner's data through its API (later through Lattice, extending the owner's entity), or keep a read-only projection fed by the owner's CloudEvents. Never a writable copy
+- Never build a second UI in another product that creates or edits the owner's records on its own: call the owner's API to create a draft and link to the owner's UI
+- Consent belongs to the product that collected it; other products honor it and report opt-outs back
+- Before building a feature that touches another product's kind of data, check who owns it and build it there. A feature found living in the wrong product is a gap to close with a migration plan, not a pattern to copy
+
 ## CloudEvents
 
 All inter-service events follow the [CloudEvents](https://cloudevents.io) spec, routed through Vortex via `@omnidotdev/providers`.
