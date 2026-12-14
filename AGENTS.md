@@ -96,6 +96,18 @@ The canonical GraphQL stack for every project on this machine, not only repos un
 
 **Realtime: GraphQL subscriptions.** Normalize client realtime onto GraphQL. Expose subscriptions server-side via Postgraphile LISTEN/NOTIFY using the native v5 `PgSubscriber` (from `postgraphile/adaptors/pg`) plus the grafast `listen` step (note: the `@graphile/pg-pubsub` package is Graphile v4 and does NOT work with v5). graphql-yoga serves subscriptions over SSE by default, so consume them client-side with [`graphql-sse`](https://github.com/enisdenjo/graphql-sse) (use `graphql-ws` only if a WebSocket transport is explicitly mounted). Prefer subscriptions over ad-hoc WebSockets. Reserve raw WebSockets and LiveKit data channels for media or binary transport, and CloudEvents via Vortex for server-to-server events.
 
+## Licensing and pricing
+
+Omni's default split (set 2026-12-13). It is the documented reason the constitution's Principle I ("Open by Default") asks for whenever a product is closed.
+
+- **Developer tooling is open source.** Libraries, SDKs, CLIs, specs and schemas, design-system packages, and developer-facing tools (realms Armory, Codex, Sigil, and SDK-style Reality work) are Apache-2.0 in public repos, self-hostable where there is a server
+- **Creator tooling is free, not open source.** Consumer and creator products (realms Kindred and Fabric, e.g. Crystal, Keystone) are free to use on a Free plan, with closed source: `license: "Proprietary"` in the catalog, private repos, no self-hosting promise. Reason: they compete in crowded consumer markets where code is easy to clone, and their value is the hosted service, shared domains, and cross-product integrations rather than the code
+- **Paid tiers where they make sense.** Hosted products ship a Free tier plus paid tiers in `planConfigs.ts`. Pure libraries, specs, and CLIs with no hosted component get no paid tier
+- **Closed never means locked in.** Closed products still honor User Sovereignty and the Bill of Rights: full export in standard formats, no switching costs, the right to leave. Keep reusable pieces open where it is cheap (UI components in thornberry, export formats, public APIs)
+- **Never revoke an open release.** Code already published under an open license stays available under it (Rights 7 and 12). Closing a product applies to future releases only; a repo that was never public can be relicensed freely
+- **Other realms decide per product** (Core business suite, Grid platform, Worlds): pick the closer category and record the choice in the catalog entry
+- **Keep every surface consistent.** A product's license must agree across its `LICENSE.md`, the catalog (`license`, `selfHostable`, `deploymentMethods`), docs (self-hosting pages), README, and marketing copy. A mismatch is a truthfulness bug: fix all surfaces in the same pass
+
 ## Infrastructure
 
 - All infrastructure operations must be reproducible and GitOps-friendly
