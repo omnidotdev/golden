@@ -131,6 +131,14 @@ When UI copy, docs, or emails name another Omni product, or a page or area of th
 - Link the first mention in a block, not every repeat
 - Exceptions: toasts, button labels, page and section titles, and error messages stay plain text (a link there is easy to misclick or cannot be clicked). Copy that names the product only as the subject of a sentence about Mantle's own behavior ("read from Mantle when Herald sends") needs no link once an earlier mention in the block is linked
 
+## Sign-in return path
+
+A signed-out visitor who opens a signed-in page (an email link, a shared link, a bookmark) must land back on that page after signing in, never on the dashboard.
+
+- The auth guard redirects with the page in a `redirect` search param: `throw redirect({ to: "/", search: { redirect: location.href } })` (or to the app's `/signin` route)
+- The page it lands on validates the param with `validateReturnSearch` from `@omnidotdev/providers/react` (same-origin relative paths only, so a crafted link can never redirect off-site), sends a signed-in visitor straight to it, passes it as the sign-in `callbackURL`, and starts sign-in on its own with `startSignInOnce` when it is present
+- Never hand-roll the check: `safeReturnPath` is the one validator. References: heimdall-app (`_auth.tsx`, `index.tsx`) and keystone-app (`/signin`)
+
 ## Access-gated features
 
 When a feature is intentionally restricted to a subset of accounts (whitelist, admin/owner-only, beta testers, dev-mode or config gate), make the restriction visible in the UI to the users who can see it, do not ship it silently gated.
