@@ -13,9 +13,10 @@ If this conflicts with root `STYLEGUIDE.md`, **this file takes precedence**.
 
 Run in order via [husky](https://typicode.github.io/husky):
 
-1. `bun knip` - catch unused code/dependencies
-2. `bun biome check --write --staged` - format and lint
-3. `bun tsc --noEmit` - type check
+1. `typos` on staged files - spell check (warns and skips when the binary is not installed; CI always runs it, see [Copy](../STYLEGUIDE.md#copy))
+2. `bun knip` - catch unused code/dependencies
+3. `bun biome check --write --staged` - format and lint
+4. `bun tsc --noEmit` - type check
 
 ## TypeScript
 

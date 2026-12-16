@@ -91,11 +91,17 @@ files, snapshots, and lockfiles are exempt.
 
 ## Copy
 
-- **Count labels agree in number**: any user-facing label that shows a count followed by a noun must pluralize the noun by the count ("1 repository", "2 repositories", "0 repositories"). Never hardcode a static plural after a count (`{n} repositories` reads "1 repositories" when the count is 1). Use a shared `pluralize(count, singular, plural?)` helper that returns only the noun (regular nouns append "s"; pass an explicit plural for irregulars like repository -> repositories). Applies to every Omni UI (repositories, members, branches, commits, comments, relationships, and so on).
+Applies to every string a user reads: UI labels, buttons, toasts, emails, error messages, and docs.
+
+- **Counts agree in number**: every count shown to a user goes through a plural helper, never a hardcoded "s" (`{n} visits` reads "1 visits" when the count is 1). Use `pluralize(count, one, other?)` (returns only the noun) or `formatCount(count, one, other?, locale?)` (returns the formatted label, e.g. "1,234 visits") from `@omnidotdev/providers/copy`. Both pick the form with `Intl.PluralRules`, so negatives and fractions are handled; pass an explicit plural for irregular nouns (`"person"`, `"people"`). Test every count label at 0, 1, and 2. Applies to every count: repositories, members, visits, days, credits, and so on
+- **US English spelling**: "color", "canceled", "organization", "license" (noun and verb)
+- **Sentence case for UI labels**: buttons, headings, menu items, tabs, and form labels capitalize only the first word ("Save changes", not "Save Changes"). Proper nouns keep their casing: product names, brands, and named documents like the Privacy Policy
+- **Spell check is enforced** by [typos](https://github.com/crate-ci/typos) in CI and pre-commit, configured per repo in `_typos.toml` (wired into every template). Fix the typo rather than whitelisting it; add an `[default.extend-words]` entry only for a real term the dictionary flags (a product name, an identifier)
+- **Grammar is a review rule**: no linter checks it reliably, so read new copy aloud in review. Watch subject-verb agreement ("1 item was", "2 items were"), articles ("an hour"), and homophones ("its" and "it's")
 
 ## Tooling
 
-Formatting and linting are required. Use configs from [templates](https://github.com/omnidotdev/templates).
+Formatting and linting are required. Use configs from [templates](https://github.com/omnidotdev/templates). Spell check ([typos](https://github.com/crate-ci/typos)) is required too; see [Copy](#copy).
 
 ## Git
 
