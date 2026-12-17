@@ -127,6 +127,24 @@ owned by this grammar.
    `workspaceSlug` is URL-invariant (only the code identifier changes, not the
    `/@acme/...` URL), so it needs no redirect.
 
+10. **Handles and slugs are lowercase; keys, IDs and tokens keep their case.**
+    The `@handle` segment and every user-minted slug segment are minted, stored,
+    and linked in lowercase (Gatekeeper already refuses a mixed-case handle). A
+    request whose handle or slug segment carries capitals (`/@Acme/Roadmap`)
+    answers a permanent redirect (301) to the lowercase form (`/@acme/roadmap`),
+    with the query string and fragment kept exactly as sent, so a retyped or
+    pasted link still lands and search engines index one address, not two. Only
+    those segments are rewritten. An item key (`API-42`, Rule 5), an ID, a
+    token, a file name, a signed URL, and every other segment keep their case,
+    because any of them can be case-sensitive. Percent escapes (`%C3%A9`) are
+    left as sent, so an encoded character never bounces between two spellings.
+    Lookups behind a handle or slug lowercase their input (or compare
+    case-insensitively where a legacy value may not be lowercase), so the
+    lowercase address always resolves. Apps use the shared helpers in
+    `@omnidotdev/providers/seo` (`lowercaseRedirect`, and
+    `createLowercaseRedirect` as a route `beforeLoad`), naming which path
+    segments hold a handle or slug, never a per-app copy.
+
 ---
 
 ## Why the `~` sentinel: the core trade-off
@@ -196,7 +214,8 @@ self-describing key, never a raw UUID and never a feature-first path.
   `_meta/templates/template-tanstack-start`, then propagate.
 - **301 forever.** Legacy paths (`/workspaces/{slug}/...`, `/org/{uuid}/...`,
   UUID item URLs) permanently redirect to the new spine so existing shared
-  links survive. Stale item slugs redirect to the canonical key.
+  links survive. Stale item slugs redirect to the canonical key. A handle or
+  slug typed with capitals redirects to its lowercase form (Rule 10).
 - **No reserved-slug migration** is needed, thanks to `~`.
 - **Greenfield and unlaunched apps keep NO redirect stubs.** "301 forever" exists
   only to protect real external links. An app with no pre-existing shared links
