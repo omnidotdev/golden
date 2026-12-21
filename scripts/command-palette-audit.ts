@@ -12,7 +12,8 @@
  *     from `@omnidotdev/thornberry/use-hotkeys`
  *   - does NOT use a local `ui/command.tsx` as the palette, does NOT define a
  *     local hotkey enum/const duplicating GLOBAL_HOTKEYS, does NOT import
- *     `react-hotkeys-hook` directly in the adapter
+ *     `react-hotkeys-hook` directly in the adapter, and binds with `useHotkey`
+ *     rather than the deprecated `useHotkeys` shim
  *   - uses the canonical group names "Navigation" / "Preferences" (product-domain
  *     groups are allowed in addition)
  *   - renders shortcut hints via `hotkeyLabel(...)` (no hardcoded shortcut strings)
@@ -215,6 +216,15 @@ const classifyAdapter = (content: string, file: string): Finding[] => {
     });
   }
 
+  // deprecated useHotkeys shim (Thornberry 0.19+ binds with useHotkey)
+  if (/\buseHotkeys\(/.test(content)) {
+    findings.push({
+      rule: "deprecated-hotkeys-shim",
+      level: "warn",
+      detail: "binds with the deprecated useHotkeys shim instead of useHotkey",
+    });
+  }
+
   // local hotkey enum/const duplicating GLOBAL_HOTKEYS
   if (
     /from\s+["'][^"']*constants\/hotkeys[^"']*["']/.test(content) ||
@@ -254,7 +264,7 @@ const classifyAdapter = (content: string, file: string): Finding[] => {
     });
   }
 
-  // bespoke open-state (the shell owns open state and the mod+k hotkey). Only
+  // bespoke open-state (the shell owns open state and the Mod+K hotkey). Only
   // the palette shell's own props count: a sibling ShortcutsDialog the palette
   // opens is controlled on purpose
   const shellTags = content.match(/<CommandPalette\w*\b[^>]*>/g) ?? [];
@@ -277,7 +287,7 @@ const classifyAdapter = (content: string, file: string): Finding[] => {
   }
 
   // theme-toggle wiring
-  const bindsThemeHotkey = /useHotkeys\(\s*GLOBAL_HOTKEYS\.toggleTheme/.test(
+  const bindsThemeHotkey = /useHotkeys?\(\s*GLOBAL_HOTKEYS\.toggleTheme/.test(
     content,
   );
   const showsThemeHint = /hotkeyLabel\(\s*GLOBAL_HOTKEYS\.toggleTheme/.test(
@@ -291,7 +301,7 @@ const classifyAdapter = (content: string, file: string): Finding[] => {
       rule: "theme-toggle-wiring",
       level: "warn",
       detail:
-        "surfaces the theme shortcut hint but never binds useHotkeys(GLOBAL_HOTKEYS.toggleTheme) in the adapter",
+        "surfaces the theme shortcut hint but never binds useHotkey(GLOBAL_HOTKEYS.toggleTheme) in the adapter",
     });
   } else if (hasThemeToggleCmd && bindsThemeHotkey && !showsThemeHint) {
     findings.push({
